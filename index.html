@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Controle Interno</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>App de Controle Interno</h1>
+        <p>🏛️ Painel de Gestão Integrada</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="btn-novo-agendamento" onclick="mudarAba('novo-agendamento')">Agendamento</button>
+        <button class="tab-btn" id="btn-agenda-dia" onclick="mudarAba('agenda-dia')">Logística de Viagens</button>
+    </div>
+    <div class="tabs-secundarias">
+        <button class="tab-btn" id="btn-lembretes" onclick="mudarAba('lembretes')">Quadro de Lembretes</button>
+        <button class="tab-btn" id="btn-calendario" onclick="mudarAba('calendario')">Calendário Municipal</button>
+    </div>
+
+<div id="novo-agendamento" class="tab-content active">
+        <div class="section-title">🚗 Novo Agendamento</div>
+        <div class="card">
+            <form id="formAgendamento">
+                <input type="hidden" id="agendamentoId">
+
+                <div class="form-group">
+                    <label for="morador">Nome do Morador:</label>
+                    <input type="text" id="morador" required placeholder="Ex: Maria da Silva">
+                </div>
+                <div class="form-group">
+                    <label for="telefone">Telefone de Contato:</label>
+                    <input type="tel" id="telefone" required placeholder="Ex: (31) 98888-7777">
+                </div>
+                <div class="form-group">
+                    <label for="motorista">Motorista Designado:</label>
+                    <input type="text" id="motorista" required placeholder="Ex: João do Gabinete">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label for="dataTransporte">Data do Transporte:</label>
+                        <input type="date" id="dataTransporte" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="saida">Horário de Saída:</label>
+                        <input type="time" id="saida" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="consulta">Horário Consulta:</label>
+                        <input type="time" id="consulta" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="acompanhante">Acompanhante(s):</label>
+                    <input type="text" id="acompanhante" placeholder="Ex: Filha ou Sem acompanhante">
+                </div>
+                <div class="form-group">
+                    <label for="busca">Endereço de Embarque (Origem):</label>
+                    <input type="text" id="busca" required placeholder="Ex: Centro, Brumadinho">
+                </div>
+                <div class="form-group">
+                    <label for="endereco">Local de Atendimento (Destino):</label>
+                    <input type="text" id="endereco" required placeholder="Ex: Bairro, Rua">
+                </div>
+                <div class="form-group">
+                    <label for="observacoes">Observações:</label>
+                    <textarea id="observacoes" rows="2" placeholder="Ex: Não esquecer documentos..."></textarea>
+                </div>
+                <button type="submit" id="btnSalvarAgendamento" class="btn btn-primary">Gravar na Nuvem</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="agenda-dia" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div class="section-title" style="margin: 0;">📋 Roteiro de Viagens Ativas</div>
+            <button class="btn btn-success" id="btnBaixarPDF" style="width: auto; padding: 8px 14px; font-size: 0.85rem;">📄 Exportar PDF</button>
+        </div>
+        
+        <div id="listaAgendamentos"></div>
+
+        <div id="conteudoPDF" style="display: none;">
+            <div class="pdf-header" id="pdfHeader">
+                <h2>App de Controle Interno</h2>
+                <p>Relatório Consolidado de Logística de Viagens</p>
+                <small>Emissão: <span id="pdfData"></span></small>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Morador/ Contato</th>
+                            <th>Acompanhante</th>
+                            <th>Condutor / Horários</th>
+                            <th>Rotas (Origem ➔ Destino)</th>
+                            <th>Obs</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaHistorico"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="lembretes" class="tab-content">
+        <div class="section-title">📌 Quadro de Avisos e Lembretes da Equipe</div>
+        <div class="card">
+            <form id="formLembrete">
+                <div class="form-group">
+                    <label for="lembreteAutor">Seu Nome (Funcionário):</label>
+                    <input type="text" id="lembreteAutor" required placeholder="Ex: Assessora Letícia">
+                </div>
+                <div class="form-group">
+                    <label for="lembreteTexto">Mensagem / Lembrete:</label>
+                    <textarea id="lembreteTexto" rows="3" required placeholder="Ex: Não poderei comparecer na sexta..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="lembreteNivel">Nível de Importância:</label>
+                    <select id="lembreteNivel">
+                        <option value="baixa">🟩 Baixa (Informativo)</option>
+                        <option value="media">🟨 Média (Atenção)</option>
+                        <option value="alta">🟥 Alta (Urgente / Crítico)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Fixar Lembrete</button>
+            </form>
+        </div>
+        <div id="listaLembretes" style="margin-top: 20px;"></div>
+    </div>
+
+    <div id="calendario" class="tab-content">
+        <div class="section-title">📅 Calendário de Eventos & Feriados (Brumadinho)</div>
+        <div class="card">
+            <form id="formCalendario">
+                <div class="form-group">
+                    <label for="calData">Data do Evento:</label>
+                    <input type="date" id="calData" required>
+                </div>
+                <div class="form-group">
+                    <label for="calTitulo">Nome da Data / Evento:</label>
+                    <input type="text" id="calTitulo" required placeholder="Ex: Feriado de Brumadinho">
+                </div>
+                <div class="form-group">
+                    <label for="calTipo">Classificação:</label>
+                    <select id="calTipo">
+                        <option value="Feriado Municipal">Feriado Municipal</option>
+                        <option value="Data Comemorativa">Data Comemorativa</option>
+                        <option value="Evento Institucional">Evento Institucional / Mandato</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Salvar no Calendário</button>
+            </form>
+        </div>
+        <div id="listaCalendario" style="margin-top: 20px;"></div>
+    </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
